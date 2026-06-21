@@ -18,7 +18,7 @@ For TV: open full-screen on a laptop and cast/HDMI to the TV. The board reads fr
 - **Bonus rounds** (Championship Clipboard, Franchise Scoreboard Kings): each team has tap-to-award buttons right on the answer screen. They lock with a ✓ so you can't double-count.
 - **Final Jeopardy**: enter Dad's wager, then "Dad nailed it" / "Missed" adds or subtracts it.
 - **Scoreboard** top-right tracks Dad's total. The +/– buttons re-apply the last clue value for manual corrections (Replay Review half-credit, etc.).
-- **Sound** 🔊 toggle: correct answers get a chime + a sport-matched spoken call (football/hockey/baseball/basketball, matched to the category); misses get a buzzer + a gentle roast. The Hall of Fame screen plays an original victory fanfare, crowd cheer, and confetti.
+- **Sound** 🔊 toggle: correct answers get a chime + a sport-matched spoken call (football/hockey/baseball/basketball, matched to the category); misses get a buzzer + a gentle roast. Calls are **pre-recorded neural-voice clips** (male and female, in `audio/`) so they sound the same human-quality on every device — not the robotic browser voice. If a clip can't load, it falls back to the browser voice automatically. The Hall of Fame screen plays an original victory fanfare, crowd cheer, and confetti.
 - **Back / Next** at the bottom walk the screens. Arrow keys work; **Esc** closes a clue.
 
 > Browsers only allow audio after a click, so the first sound fires once you've pressed a button — which the flow always does.

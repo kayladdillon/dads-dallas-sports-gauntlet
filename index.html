@@ -707,8 +707,20 @@ const JEERS={
   basketball:["Air ball! Way off the mark.","Bricked it off the back iron.","Blocked! Get that outta here!","Travel — walk it on back, champ."],
   generic:["Ohh, so close! Not quite.","The judges say no.","Back to the drawing board, champ.","Even the ref felt bad about that one."]
 };
-function playCorrect(team){ dingUp(); const s=SPORT[team]||"generic"; setTimeout(()=>say(pick(CHEERS[s])),230); }
-function playWrong(team){ buzzDown(); const s=SPORT[team]||"generic"; setTimeout(()=>say(pick(JEERS[s])),290); }
+/* play a pre-rendered neural-voice clip; fall back to browser TTS if it can't load */
+const VKEYS=["m","f"];
+let curClip=null;
+function playClip(file, fbText){
+  if(!SOUND) return;
+  let used=false; const fb=()=>{ if(used) return; used=true; say(fbText); };
+  try{ if(curClip) curClip.pause(); }catch(e){}
+  const a=new Audio(file); a.volume=1; curClip=a;
+  a.addEventListener("error",fb);
+  const p=a.play(); if(p&&p.then) p.then(()=>{used=true;}).catch(fb);
+}
+const VICTORY=["Ladies and gentlemen, your Father's Day champion!","And that's the ballgame — Dad takes the title!","Hall of Famer, first ballot, no debate!"];
+function playCorrect(team){ dingUp(); const s=SPORT[team]||"generic"; const a=CHEERS[s]; const i=Math.floor(Math.random()*a.length); const v=pick(VKEYS); setTimeout(()=>playClip(`audio/cheer_${s}_${i}_${v}.mp3`, a[i]),230); }
+function playWrong(team){ buzzDown(); const s=SPORT[team]||"generic"; const a=JEERS[s]; const i=Math.floor(Math.random()*a.length); const v=pick(VKEYS); setTimeout(()=>playClip(`audio/jeer_${s}_${i}_${v}.mp3`, a[i]),290); }
 
 /* --- championship finale: original fanfare + crowd + confetti --- */
 let victoryDone=false;
@@ -765,7 +777,8 @@ function confetti(){
 function victory(){
   if(victoryDone) return; victoryDone=true; ac();
   fanfare(); crowdCheer(5); confetti();
-  setTimeout(()=>say(pick(["Ladies and gentlemen, your Father's Day champion!","And that's the ballgame — Dad takes the title!","Hall of Famer, first ballot, no debate!"]),"m"),1700);
+  const vi=Math.floor(Math.random()*VICTORY.length); const vv=pick(VKEYS);
+  setTimeout(()=>playClip(`audio/victory_${vi}_${vv}.mp3`, VICTORY[vi]),1700);
 }
 
 const soundBtn=document.getElementById("soundToggle");

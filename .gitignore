@@ -1,4 +1,5 @@
 .DS_Store
+.fuse_hidden*
 assets/
 *.opt.jpg
 *.b64.txt
