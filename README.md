@@ -18,7 +18,10 @@ For TV: open full-screen on a laptop and cast/HDMI to the TV. The board reads fr
 - **Bonus rounds** (Championship Clipboard, Franchise Scoreboard Kings): each team has tap-to-award buttons right on the answer screen. They lock with a ✓ so you can't double-count.
 - **Final Jeopardy**: enter Dad's wager, then "Dad nailed it" / "Missed" adds or subtracts it.
 - **Scoreboard** top-right tracks Dad's total. The +/– buttons re-apply the last clue value for manual corrections (Replay Review half-credit, etc.).
-- **Sound** 🔊 toggle: correct answers get a chime + a sport-matched spoken call (football/hockey/baseball/basketball, matched to the category); misses get a buzzer + a gentle roast. Calls are **pre-recorded neural-voice clips** (male and female, in `audio/`) so they sound the same human-quality on every device — not the robotic browser voice. If a clip can't load, it falls back to the browser voice automatically. The Hall of Fame screen plays an original victory fanfare, crowd cheer, and confetti.
+- **Sound** 🔊 toggle: one consistent male broadcaster calls the whole game with short, live-style reactions. Calls are **pre-recorded neural-voice clips** (in `audio/`) so they sound the same on every device — not the robotic browser voice. If a clip can't load, it falls back to the browser voice automatically. The Hall of Fame screen plays an original victory fanfare, crowd cheer, and confetti.
+  - Reactions are category-specific (Cowboys = football, Stars = hockey, Rangers = baseball, Mavs = basketball) and scale with the point value: regular-season energy for 100–300, playoff energy for 400–700, legacy/banner energy for 800–1000.
+  - Each category keeps its own pool and won't repeat a line until the rest have been used; never the same call twice in a row.
+  - Bonus rounds have **+points** and **Missed** buttons so the right call (win, runner-up, or miss) plays for each team.
 - **Back / Next** at the bottom walk the screens. Arrow keys work; **Esc** closes a clue.
 
 > Browsers only allow audio after a click, so the first sound fires once you've pressed a button — which the flow always does.

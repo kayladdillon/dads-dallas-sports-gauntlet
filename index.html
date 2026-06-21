@@ -84,6 +84,9 @@
     border:1px solid var(--gold);background:transparent;color:var(--gold-light);cursor:pointer;transition:all .12s}
   .awbtn button:hover{background:var(--gold);color:#2a1c00}
   .awbtn button.done{background:var(--stars);border-color:var(--stars);color:#fff;cursor:default}
+  .awbtn button.miss{border-color:var(--pink);color:var(--pink)}
+  .awbtn button.miss:hover{background:var(--pink);color:#3a0010}
+  .awbtn button.miss.done{background:var(--pink);border-color:var(--pink);color:#3a0010}
   /* final wager */
   .wager{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:24px}
   .wager label{color:var(--lav-text);font-size:14px;letter-spacing:1px;text-transform:uppercase}
@@ -491,13 +494,13 @@ SCREENS.push({name:"Clipboard Answers", render:()=>`
     <div class="center"><div class="clue-chip" style="--accent:var(--gold)">Championship Clipboard · Answers</div></div>
     <div class="answer-key">
       <div class="ak" style="--accent:var(--cowboys)"><div class="team">Cowboys</div><div class="ans">Tom Landry · Jimmy Johnson · Barry Switzer</div>
-        <div class="awbtn"><button onclick="awGo(this,500,'cowboys')">+500 (one)</button><button onclick="awGo(this,1000,'cowboys')">+1000 (all three)</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,500,'clipboard','correct')">+500 (one)</button><button onclick="awGo(this,1000,'clipboard','correct')">+1000 (all three)</button><button class="miss" onclick="awMiss(this,'clipboard')">Missed</button></div></div>
       <div class="ak" style="--accent:var(--stars)"><div class="team">Stars</div><div class="ans">Ken Hitchcock</div>
-        <div class="awbtn"><button onclick="awGo(this,1000,'stars')">+1000</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,1000,'clipboard','correct')">+1000</button><button class="miss" onclick="awMiss(this,'clipboard')">Missed</button></div></div>
       <div class="ak" style="--accent:var(--rangers)"><div class="team">Rangers</div><div class="ans">Bruce Bochy</div>
-        <div class="awbtn"><button onclick="awGo(this,1000,'rangers')">+1000</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,1000,'clipboard','correct')">+1000</button><button class="miss" onclick="awMiss(this,'clipboard')">Missed</button></div></div>
       <div class="ak" style="--accent:var(--mavs)"><div class="team">Mavericks</div><div class="ans">Rick Carlisle</div>
-        <div class="awbtn"><button onclick="awGo(this,1000,'mavs')">+1000</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,1000,'clipboard','correct')">+1000</button><button class="miss" onclick="awMiss(this,'clipboard')">Missed</button></div></div>
     </div>
     <div class="scoring">
       <b>Cowboys:</b> 500 points for naming one correct championship coach. 1000 points if he names all three.<br>
@@ -527,13 +530,13 @@ SCREENS.push({name:"Scoreboard Kings Answers", render:()=>`
     <div class="center"><div class="clue-chip" style="--accent:var(--gold)">Franchise Scoreboard Kings · Answer Key</div></div>
     <div class="answer-key">
       <div class="ak" style="--accent:var(--cowboys)"><div class="team">Cowboys · all time points</div><div class="ans">Emmitt Smith<small>500-point answer: Rafael Septién</small></div>
-        <div class="awbtn"><button onclick="awGo(this,1000,'cowboys')">+1000</button><button onclick="awGo(this,500,'cowboys')">+500</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,1000,'kings','correct')">+1000</button><button onclick="awGo(this,500,'kings','second')">+500</button><button class="miss" onclick="awMiss(this,'kings')">Missed</button></div></div>
       <div class="ak" style="--accent:var(--stars)"><div class="team">Stars · all time points</div><div class="ans">Mike Modano<small>500-point answer: Neal Broten</small></div>
-        <div class="awbtn"><button onclick="awGo(this,1000,'stars')">+1000</button><button onclick="awGo(this,500,'stars')">+500</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,1000,'kings','correct')">+1000</button><button onclick="awGo(this,500,'kings','second')">+500</button><button class="miss" onclick="awMiss(this,'kings')">Missed</button></div></div>
       <div class="ak" style="--accent:var(--rangers)"><div class="team">Rangers · all time home runs</div><div class="ans">Juan González<small>500-point answer: Rafael Palmeiro</small></div>
-        <div class="awbtn"><button onclick="awGo(this,1000,'rangers')">+1000</button><button onclick="awGo(this,500,'rangers')">+500</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,1000,'kings','correct')">+1000</button><button onclick="awGo(this,500,'kings','second')">+500</button><button class="miss" onclick="awMiss(this,'kings')">Missed</button></div></div>
       <div class="ak" style="--accent:var(--mavs)"><div class="team">Mavericks · all time points</div><div class="ans">Dirk Nowitzki<small>500-point answer: Rolando Blackman</small></div>
-        <div class="awbtn"><button onclick="awGo(this,1000,'mavs')">+1000</button><button onclick="awGo(this,500,'mavs')">+500</button></div></div>
+        <div class="awbtn"><button onclick="awGo(this,1000,'kings','correct')">+1000</button><button onclick="awGo(this,500,'kings','second')">+500</button><button class="miss" onclick="awMiss(this,'kings')">Missed</button></div></div>
     </div>
     <div class="scoring">
       <b>1000 points</b> if he names the all time franchise leader.<br>
@@ -633,7 +636,7 @@ function render(){
   window.scrollTo({top:0,behavior:"smooth"});
   if(SCREENS[STATE.i].name==="Induction") setTimeout(()=>victory(),350);
 }
-function go(i){ STATE.i = Math.max(0,Math.min(SCREENS.length-1,i)); if(STATE.i===0) victoryDone=false; render(); }
+function go(i){ STATE.i = Math.max(0,Math.min(SCREENS.length-1,i)); if(STATE.i===0){ victoryDone=false; for(const k in usedR) delete usedR[k]; lastReact=null; } render(); }
 function next(){ go(STATE.i+1); }
 document.getElementById("nextBtn").onclick = ()=>go(STATE.i+1);
 document.getElementById("prevBtn").onclick = ()=>go(STATE.i-1);
@@ -692,25 +695,41 @@ function say(txt, who){
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 
 /* --- sport-matched commentary --- */
-/* Short live-reaction bank. Pool names map to the generated clip files. */
-const CHEERS={
-  generic:["Count it.","That's good.","He's got it.","There it is.","Put it up.","That one stands.","No doubt.","That'll play.","Book it.","Clean answer.","That's the one.","Now we're talking."],
-  cowboys:["Touchdown, Dallas.","That's six.","First down.","No flag.","The star delivers.","That one's good."],
-  stars:["Goal, Stars.","Light the lamp.","That one counts.","He buried it.","Back of the net.","Good goal."],
-  rangers:["That ball is gone.","Touch them all.","No doubter.","Put it in the books.","He got all of it.","That's gone."],
-  mavs:["Buckets.","Count it.","Splash.","Pure.","Big shot.","Nothing but net."]
+/* ============================================================
+   LIVE-REACTION ENGINE
+   Per-category pools, non-repeating until exhausted, never twice in a row.
+   Point value selects intensity tier: 1=regular(100-300) 2=playoff(400-700) 3=legacy(800-1000).
+   Tier order in each array: tier1 lines, then tier2, then tier3. (bonus pools = tier 0)
+   ============================================================ */
+const REACT={
+  cowboys:{correct:{n:15,t:[1,1,1,1,1,1,2,2,2,2,2,3,3,3,3]},wrong:{n:14,t:[1,1,1,1,1,1,2,2,2,2,3,3,3,3]}},
+  stars:{correct:{n:14,t:[1,1,1,1,1,1,2,2,2,2,2,3,3,3]},wrong:{n:14,t:[1,1,1,1,1,1,2,2,2,2,3,3,3,3]}},
+  rangers:{correct:{n:14,t:[1,1,1,1,1,1,2,2,2,2,3,3,3,3]},wrong:{n:14,t:[1,1,1,1,1,1,2,2,2,2,3,3,3,3]}},
+  mavs:{correct:{n:14,t:[1,1,1,1,1,1,2,2,2,2,3,3,3,3]},wrong:{n:14,t:[1,1,1,1,1,1,2,2,2,2,3,3,3,3]}},
+  clipboard:{correct:{n:8},wrong:{n:8}},
+  kings:{correct:{n:8},second:{n:8},wrong:{n:8}},
+  final:{correct:{n:5},wrong:{n:5}}
 };
-const JEERS={
-  generic:["Nope.","Not it.","Oof, no.","That's short.","Missed it.","Not today.","That won't count.","Bring it back.","That's coming back.","The booth says no.","Tough one.","Try again, champ."],
-  cowboys:["Flag on the play.","Incomplete.","Picked off.","Wide right.","Short of the marker.","That drive is over."],
-  stars:["No goal.","Shot wide.","Off the pipe.","Big save.","Cleared out.","Not in the net."],
-  rangers:["Swing and a miss.","Strike three.","Caught at the wall.","That one dies.","Inning over.","He chased it."],
-  mavs:["No good.","Off the rim.","Brick.","Turnover.","Shot clock.","He forced it."]
+/* fallback text (used only if a clip can't load), order matches the generated files */
+const RTEXT={
+  "cowboys_correct":["Move the chains.","That's a Dallas first down.","Six points in the book.","That one wears the star.","No flag. Let it stand.","Put that one in the end zone.","The star showed up.","That drive had purpose.","He read the defense perfectly.","That's old school Cowboys.","The booth confirms it.","That's dynasty memory right there.","Landry would nod at that.","The Triplets would approve.","That one belongs in Canton."],
+  "cowboys_wrong":["Flag on the play.","That one got picked.","Incomplete over the middle.","Short of the marker.","False start, offense.","That one hit the turf.","That drive just stalled.","The booth is taking that back.","That one sailed high.","The pocket collapsed fast.","Dallas fans know that pain.","That was a fourth quarter mistake.","Too much confidence, not enough execution.","That's a long walk back to the sideline."],
+  "stars_correct":["Light the lamp.","The horn sounds in Dallas.","That puck found daylight.","Back of the net.","That one crossed the line.","The goalie never saw it.","That is playoff hockey.","The barn is awake now.","Skate it back to center ice.","That one gets the green light.","The crease can survive this one.","Hull would let that stand.","That belongs under the banner.","The Cup run remembers."],
+  "stars_wrong":["No goal.","That one rang the pipe.","Glove save, and a beauty.","The puck never got through.","Cleared out of the zone.","That shot went wide.","The crease is under review.","That rush got broken up.","He lost the edge there.","Back to the bench.","Buffalo is already yelling.","That one never settled.","The goalie won that round.","That chance melted fast."],
+  "rangers_correct":["That ball is gone.","Touch them all.","Deep to left, and goodbye.","That one left the yard.","No doubter.","The dugout felt that.","Texas barrels it up.","That is October contact.","Put it in the books.","That swing had parade energy.","The roof could not hold that one.","Finally means finally.","That one echoes in Arlington.","The wait was worth that swing."],
+  "rangers_wrong":["Swing and a miss.","Strike three looking.","Caught at the wall.","That one died on the track.","He chased it outside.","Routine fly, unfortunately.","The inning ends there.","That bat went quiet.","He got jammed.","The shift ate that up.","That one stayed in the park.","Back to the dugout.","That was a painful at bat.","The rally needed more than that."],
+  "mavs_correct":["Buckets in Dallas.","Nothing but net.","That's a Dirk shot.","The bench is up.","That one is pure.","Splash from the corner.","He got the roll.","Big shot, big moment.","Dallas needed that one.","That possession had patience.","The one leg fadeaway lives.","The Heat felt that.","That belongs in the 2011 tape.","Raise the statue another inch."],
+  "mavs_wrong":["No good off the rim.","That one was forced.","Shot clock got him.","Turnover in a bad spot.","That's a brick.","He stepped out.","The defense got a stop.","That possession went nowhere.","Too much dribble, not enough bucket.","That one never had legs.","Miami would take that.","The rim said no.","Bad shot selection there.","That's a tough miss."],
+  "clipboard_correct":["That's a coach's win.","The clipboard gets credit.","That parade had leadership.","The headset knew the moment.","That one gets a ring.","The staff earned that one.","That belongs in the championship file.","The city remembers that call."],
+  "clipboard_wrong":["That headset is not connected.","Wrong sideline.","That clipboard stays closed.","The parade route rejects it.","That staff meeting got awkward.","The judges are not buying it.","That one missed the locker room.","Not the coach holding the trophy."],
+  "kings_correct":["Legacy points.","That name belongs up top.","Put him on the plaque.","The record book agrees.","That is franchise royalty.","The rafters know that name.","That one owns the leaderboard.","That is the scoring crown."],
+  "kings_second":["Half credit, and honestly respectable.","Runner up still gets applause.","Close enough for the judges.","Second place gets on the board.","Not the king, but near the throne.","That is a strong pull.","The archive room respects it.","Five hundred points for knowing ball."],
+  "kings_wrong":["The leaderboard says no.","That plaque stays blank.","Not in the top two.","The record book pushed back.","That one missed the archive.","No points from the committee.","That name does not hold up.","The judges checked the stats."],
+  "final_correct":["That's the game. Dallas stands tall.","He brought honor to the city.","The gauntlet has been conquered.","That is Father's Day legend material.","The scoreboard salutes him."],
+  "final_wrong":["That is painful, but very Dallas.","The city survives, barely.","The gauntlet wins this round.","A brutal finish at the buzzer.","The scoreboard is showing no mercy."]
 };
 const VICTORY=["That's our guy.","Hall of Famer. No doubt.","We love you, Dad.","Happy Father's Day, champ."];
 
-/* play a pre-rendered neural-voice clip; fall back to browser TTS if it can't load */
-const VKEYS=["m","f"];
 let curClip=null;
 function playClip(file, fbText){
   if(!SOUND) return;
@@ -720,21 +739,34 @@ function playClip(file, fbText){
   a.addEventListener("error",fb);
   const p=a.play(); if(p&&p.then) p.then(()=>{used=true;}).catch(fb);
 }
-/* team clue -> mostly the team's own call, sometimes a general one for variety */
-function reactPool(bank, team){
-  if(team && bank[team] && Math.random()<0.6) return team;
-  return "generic";
+
+const usedR={};          // "cat|result" -> Set of used indices
+let lastReact=null;      // "cat|result|idx" of the previous line
+function tierFor(p){ return p<=300?1 : p<=700?2 : 3; }
+function reaction(cat, result, points){
+  const meta=REACT[cat] && REACT[cat][result]; if(!meta) return;
+  const key=cat+"|"+result, n=meta.n;
+  if(!usedR[key]) usedR[key]=new Set();
+  let u=usedR[key];
+  let avail=[]; for(let i=0;i<n;i++) if(!u.has(i)) avail.push(i);
+  if(avail.length===0){ u.clear(); for(let i=0;i<n;i++) avail.push(i); }      // pool exhausted -> reset
+  avail=avail.filter(i=> (key+"|"+i)!==lastReact); if(avail.length===0){ for(let i=0;i<n;i++) avail.push(i); }
+  if(points!=null && meta.t){                                                  // intensity by point value
+    const tier=tierFor(points);
+    const inTier=avail.filter(i=> meta.t[i]===tier);
+    if(inTier.length) avail=inTier;
+    else { const best=Math.min(...avail.map(i=>Math.abs(meta.t[i]-tier)));
+           avail=avail.filter(i=>Math.abs(meta.t[i]-tier)===best); }
+  }
+  const idx=avail[Math.floor(Math.random()*avail.length)];
+  u.add(idx); lastReact=key+"|"+idx;
+  if(result==="wrong") buzzDown(); else dingUp();
+  const txt=(RTEXT[key]||[])[idx]||"";
+  setTimeout(()=>playClip(`audio/${cat}_${result}_${idx}.mp3`, txt), result==="wrong"?260:210);
 }
-function playCorrect(team){
-  dingUp();
-  const pool=reactPool(CHEERS,team), a=CHEERS[pool], i=Math.floor(Math.random()*a.length), v=pick(VKEYS);
-  setTimeout(()=>playClip(`audio/cheer_${pool}_${i}_${v}.mp3`, a[i]),210);
-}
-function playWrong(team){
-  buzzDown();
-  const pool=reactPool(JEERS,team), a=JEERS[pool], i=Math.floor(Math.random()*a.length), v=pick(VKEYS);
-  setTimeout(()=>playClip(`audio/jeer_${pool}_${i}_${v}.mp3`, a[i]),270);
-}
+/* board clue reactions, tied to the clue's team + point value */
+function playCorrect(team,points){ reaction(team,"correct",points); }
+function playWrong(team,points){ reaction(team,"wrong",points); }
 
 /* --- championship finale: original fanfare + crowd + confetti --- */
 let victoryDone=false;
@@ -791,8 +823,8 @@ function confetti(){
 function victory(){
   if(victoryDone) return; victoryDone=true; ac();
   fanfare(); crowdCheer(5); confetti();
-  const vi=Math.floor(Math.random()*VICTORY.length); const vv=pick(VKEYS);
-  setTimeout(()=>playClip(`audio/victory_${vi}_${vv}.mp3`, VICTORY[vi]),1700);
+  const vi=Math.floor(Math.random()*VICTORY.length);
+  setTimeout(()=>playClip(`audio/victory_${vi}.mp3`, VICTORY[vi]),1700);
 }
 
 const soundBtn=document.getElementById("soundToggle");
@@ -802,11 +834,23 @@ soundBtn.onclick=()=>{
 };
 
 /* ---------- bonus / final scoring ---------- */
-function awGo(el,n,team){ if(el.classList.contains("done")) return; setScore(STATE.score+n); el.classList.add("done"); el.textContent="✓ +"+n; playCorrect(team); }
+/* award button: cat = clipboard|kings, result = correct|second */
+function awGo(el,n,cat,result){
+  if(el.classList.contains("done")) return;
+  // clear any sibling "done" so only one call per team registers
+  setScore(STATE.score+n); el.classList.add("done"); el.textContent="✓ +"+n;
+  reaction(cat,result,null);
+}
+/* miss button: no points, plays a wrong call */
+function awMiss(el,cat){
+  if(el.classList.contains("done")) return;
+  el.classList.add("done"); el.textContent="✗ miss";
+  reaction(cat,"wrong",null);
+}
 function finalAward(correct){
   const w=parseInt((document.getElementById("finalWager")||{}).value||"0",10)||0;
   setScore(STATE.score + (correct? w : -w));
-  if(correct) playCorrect(); else playWrong();
+  reaction("final", correct?"correct":"wrong", null);
 }
 
 /* ---------- clue modal ---------- */
@@ -843,7 +887,7 @@ function revealAns(){
 }
 function award(correct){
   setScore(STATE.score + (correct? activeClue.p : -activeClue.p));
-  if(correct) playCorrect(activeClue.team); else playWrong(activeClue.team);
+  if(correct) playCorrect(activeClue.team, activeClue.p); else playWrong(activeClue.team, activeClue.p);
   closeClue();
 }
 function closeClue(){
