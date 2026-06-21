@@ -692,21 +692,23 @@ function say(txt, who){
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 
 /* --- sport-matched commentary --- */
-const SPORT={cowboys:"football",stars:"hockey",rangers:"baseball",mavs:"basketball"};
+/* Short live-reaction bank. Pool names map to the generated clip files. */
 const CHEERS={
-  football:["Touchdown! Dad takes it to the house!","First down — and the chains keep moving!","Boom! He punches it in from the one!","He threads the needle, that's a dime!","Six points, and the home crowd erupts!"],
-  hockey:["He shoots, he scores! Top shelf, where mom hides the cookies!","Goal! The lamp is lit in Big D!","Five hole — and he buries it!","Top corner, glove side, filthy!","Score! That'll bring the house down!"],
-  baseball:["Back, back, back — gone! A no-doubter!","Base hit, and the runner comes around to score!","He went yard! Get up, get outta here!","Smoked into the gap, stand-up double!","Crushed it — see ya later, baseball!"],
-  basketball:["Bang! Three from way downtown!","And-one! He finishes through the contact!","Nothing but net — splash!","Slam it down! Put him on a poster!","Step-back three, just like Dirk — cash!"],
-  generic:["Now that's my kid! Great answer!","He's a legend, folks!","And the crowd goes wild!","Give that man the game ball!"]
+  generic:["Count it.","That's good.","He's got it.","There it is.","Put it up.","That one stands.","No doubt.","That'll play.","Book it.","Clean answer.","That's the one.","Now we're talking."],
+  cowboys:["Touchdown, Dallas.","That's six.","First down.","No flag.","The star delivers.","That one's good."],
+  stars:["Goal, Stars.","Light the lamp.","That one counts.","He buried it.","Back of the net.","Good goal."],
+  rangers:["That ball is gone.","Touch them all.","No doubter.","Put it in the books.","He got all of it.","That's gone."],
+  mavs:["Buckets.","Count it.","Splash.","Pure.","Big shot.","Nothing but net."]
 };
 const JEERS={
-  football:["Flag on the play — false start, dad.","Sacked! Big loss on the down.","Incomplete, that one hit the turf.","Fumble! And it's recovered by the other guys."],
-  hockey:["No goal! The ref waves it off.","Save! Right into the goalie's chest.","Off the post — oh, so close!","Icing the puck. Whistle blows."],
-  baseball:["Strike three, he's caught looking!","Swing and a miss for the third out.","Easy pop fly, can of corn.","Grounds into a double play, inning over."],
-  basketball:["Air ball! Way off the mark.","Bricked it off the back iron.","Blocked! Get that outta here!","Travel — walk it on back, champ."],
-  generic:["Ohh, so close! Not quite.","The judges say no.","Back to the drawing board, champ.","Even the ref felt bad about that one."]
+  generic:["Nope.","Not it.","Oof, no.","That's short.","Missed it.","Not today.","That won't count.","Bring it back.","That's coming back.","The booth says no.","Tough one.","Try again, champ."],
+  cowboys:["Flag on the play.","Incomplete.","Picked off.","Wide right.","Short of the marker.","That drive is over."],
+  stars:["No goal.","Shot wide.","Off the pipe.","Big save.","Cleared out.","Not in the net."],
+  rangers:["Swing and a miss.","Strike three.","Caught at the wall.","That one dies.","Inning over.","He chased it."],
+  mavs:["No good.","Off the rim.","Brick.","Turnover.","Shot clock.","He forced it."]
 };
+const VICTORY=["That's our guy.","Hall of Famer. No doubt.","We love you, Dad.","Happy Father's Day, champ."];
+
 /* play a pre-rendered neural-voice clip; fall back to browser TTS if it can't load */
 const VKEYS=["m","f"];
 let curClip=null;
@@ -718,9 +720,21 @@ function playClip(file, fbText){
   a.addEventListener("error",fb);
   const p=a.play(); if(p&&p.then) p.then(()=>{used=true;}).catch(fb);
 }
-const VICTORY=["Ladies and gentlemen, your Father's Day champion!","And that's the ballgame — Dad takes the title!","Hall of Famer, first ballot, no debate!"];
-function playCorrect(team){ dingUp(); const s=SPORT[team]||"generic"; const a=CHEERS[s]; const i=Math.floor(Math.random()*a.length); const v=pick(VKEYS); setTimeout(()=>playClip(`audio/cheer_${s}_${i}_${v}.mp3`, a[i]),230); }
-function playWrong(team){ buzzDown(); const s=SPORT[team]||"generic"; const a=JEERS[s]; const i=Math.floor(Math.random()*a.length); const v=pick(VKEYS); setTimeout(()=>playClip(`audio/jeer_${s}_${i}_${v}.mp3`, a[i]),290); }
+/* team clue -> mostly the team's own call, sometimes a general one for variety */
+function reactPool(bank, team){
+  if(team && bank[team] && Math.random()<0.6) return team;
+  return "generic";
+}
+function playCorrect(team){
+  dingUp();
+  const pool=reactPool(CHEERS,team), a=CHEERS[pool], i=Math.floor(Math.random()*a.length), v=pick(VKEYS);
+  setTimeout(()=>playClip(`audio/cheer_${pool}_${i}_${v}.mp3`, a[i]),210);
+}
+function playWrong(team){
+  buzzDown();
+  const pool=reactPool(JEERS,team), a=JEERS[pool], i=Math.floor(Math.random()*a.length), v=pick(VKEYS);
+  setTimeout(()=>playClip(`audio/jeer_${pool}_${i}_${v}.mp3`, a[i]),270);
+}
 
 /* --- championship finale: original fanfare + crowd + confetti --- */
 let victoryDone=false;
